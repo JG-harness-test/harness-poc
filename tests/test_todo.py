@@ -16,6 +16,11 @@ class TodoTest(unittest.TestCase):
         todo.complete(tasks, 2)
         self.assertEqual(todo.render(tasks), "1. [ ] buy milk\n2. [x] write tests")
 
+    def test_clear_removes_done_tasks(self):
+        tasks = [{"text": "a", "done": True}, {"text": "b", "done": False}]
+        todo.clear(tasks)
+        self.assertEqual(todo.render(tasks), "1. [ ] b")
+
     def test_tasks_survive_a_save(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "todo.json"

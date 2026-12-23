@@ -20,6 +20,8 @@ def add(tasks: list[dict], text: str) -> None:
 
 def complete(tasks: list[dict], number: int) -> None:
     """Mark a task done. Numbers start at 1, as `list` shows them."""
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"no task number {number}: choose from 1 to {len(tasks)}")
     tasks[number - 1]["done"] = True
 
 
@@ -34,7 +36,11 @@ def main(argv: list[str]) -> int:
         case ["add", text]:
             add(tasks, text)
         case ["done", number]:
-            complete(tasks, int(number))
+            try:
+                complete(tasks, int(number))
+            except ValueError as error:
+                print(error, file=sys.stderr)
+                return 2
         case ["list"]:
             print(render(tasks))
             return 0

@@ -1,4 +1,4 @@
-"""A to-do list on the command line: add <text>, list, done <number>."""
+"""A to-do list on the command line: add <text>, list, done <number>, clear."""
 
 import json
 import os
@@ -23,6 +23,13 @@ def complete(tasks: list[dict], number: int) -> None:
     tasks[number - 1]["done"] = True
 
 
+def clear(tasks: list[dict]) -> None:
+    """Remove the tasks that are done."""
+    for task in tasks:
+        if task["done"]:
+            tasks.remove(task)
+
+
 def render(tasks: list[dict]) -> str:
     return "\n".join(f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in enumerate(tasks, 1))
 
@@ -35,6 +42,8 @@ def main(argv: list[str]) -> int:
             add(tasks, text)
         case ["done", number]:
             complete(tasks, int(number))
+        case ["clear"]:
+            clear(tasks)
         case ["list"]:
             print(render(tasks))
             return 0

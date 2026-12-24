@@ -48,7 +48,10 @@ def main(argv: list[str]) -> int:
     match argv:
         case ["add", text]:
             add(tasks, text)
-        case ["add", text, "--due", due] if is_date(due):
+        case ["add", text, "--due", due]:
+            if not is_date(due):
+                print(f"invalid due date {due!r}: use YYYY-MM-DD", file=sys.stderr)
+                return 2
             add(tasks, text, due)
         case ["done", number]:
             complete(tasks, int(number))

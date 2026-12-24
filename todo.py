@@ -1,8 +1,9 @@
-"""A to-do list on the command line: add <text>, list, done <number>."""
+"""A to-do list on the command line: add <text> [--due YYYY-MM-DD], list, done <number>."""
 
 import json
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 
@@ -14,8 +15,19 @@ def save(path: Path, tasks: list[dict]) -> None:
     path.write_text(json.dumps(tasks, indent=2) + "\n")
 
 
-def add(tasks: list[dict], text: str) -> None:
-    tasks.append({"text": text, "done": False})
+def is_date(text: str) -> bool:
+    """True for a real calendar date written as YYYY-MM-DD."""
+    try:
+        return date.fromisoformat(text).isoformat() == text
+    except ValueError:
+        return False
+
+
+def add(tasks: list[dict], text: str, due: str | None = None) -> None:
+    task = {"text": text, "done": False}
+    if due is not None:
+        task["due"] = due
+    tasks.append(task)
 
 
 def complete(tasks: list[dict], number: int) -> None:
@@ -24,7 +36,10 @@ def complete(tasks: list[dict], number: int) -> None:
 
 
 def render(tasks: list[dict]) -> str:
-    return "\n".join(f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in enumerate(tasks, 1))
+    return "\n".join(
+        f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" + (f" (due {t['due']})" if "due" in t else "")
+        for i, t in enumerate(tasks, 1)
+    )
 
 
 def main(argv: list[str]) -> int:
@@ -33,6 +48,8 @@ def main(argv: list[str]) -> int:
     match argv:
         case ["add", text]:
             add(tasks, text)
+        case ["add", text, "--due", due] if is_date(due):
+            add(tasks, text, due)
         case ["done", number]:
             complete(tasks, int(number))
         case ["list"]:
